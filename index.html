@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>UM8000 | Experimental AI System</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: #00ffcc;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* LOADING */
+#loading {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 10;
+}
+
+#loaderBar {
+    width: 300px;
+    height: 20px;
+    border: 1px solid #00ffcc;
+    margin-top: 20px;
+}
+
+#loaderFill {
+    height: 100%;
+    width: 0%;
+    background: #00ffcc;
+}
+
+/* SCREENS */
+#home, #login, #app { display: none; padding: 40px; }
+
+/* BUTTONS */
+button {
+    padding: 12px;
+    margin: 6px;
+    cursor: pointer;
+    border: none;
+    background: #00ffcc;
+    color: black;
+    font-weight: bold;
+}
+
+/* TERMINAL */
+#terminal {
+    width: 80%;
+    height: 180px;
+    background: black;
+    border: 1px solid #00ffcc;
+    margin: 20px auto;
+    overflow-y: auto;
+    text-align: left;
+    padding: 10px;
+}
+
+/* ACHIEVEMENTS */
+#achievements {
+    position: fixed;
+    right: 10px;
+    top: 10px;
+    background: rgba(0,0,0,0.7);
+    padding: 10px;
+    border: 1px solid #00ffcc;
+    font-size: 12px;
+}
+
+/* CHAOS */
+.chaos { animation: flash 0.1s infinite; }
+@keyframes flash {
+    0%{background:red;}
+    50%{background:blue;}
+    100%{background:green;}
+}
+
+/* SHAKE */
+.shake { animation: shake 0.2s infinite; }
+@keyframes shake {
+    0%{transform:translate(0,0);}
+    25%{transform:translate(5px,-5px);}
+    50%{transform:translate(-5px,5px);}
+    75%{transform:translate(5px,5px);}
+    100%{transform:translate(0,0);}
+}
+
+canvas { position: fixed; top:0; left:0; z-index:-1; }
+</style>
+</head>
+
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+    <h1 id="loadingText">Initializing...</h1>
+    <div id="loaderBar"><div id="loaderFill"></div></div>
+</div>
+
+<canvas id="bg"></canvas>
+
+<!-- HOME -->
+<div id="home">
+    <h1 style="font-size:40px;">Useless Machine 8000™</h1>
+    <h3>By Mithran Saravanan</h3>
+
+    <p style="font-size:12px;">Powered by NullLogic Industries™</p>
+    <p style="font-size:10px;">Version 8.0.0 | Experimental Build</p>
+
+    <p>A highly advanced AI that accomplishes absolutely nothing.</p>
+    <button onclick="goLogin()">🚀 Launch</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login">
+    <h2>🔐 Secure Access</h2>
+    <button onclick="login()">LOGIN</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+    <h1>UM8000 Interface</h1>
+    <input id="input" placeholder="Enter meaningless command...">
+
+    <p id="output">System ready.</p>
+    <p id="status">Status: ONLINE</p>
+
+    <button onclick="analyze()">ANALYZE</button>
+    <button onclick="deepAnalysis()">DEEP ANALYSIS</button>
+    <button onclick="toggleMode()">HACKER MODE</button>
+    <button onclick="startChaos()">CHAOS 💥</button>
+    <button onclick="upgrade()">UPGRADE 🔼</button>
+</div>
+
+<div id="terminal"></div>
+<div id="achievements"><b>🏆 Achievements</b><br></div>
+
+<script>
+// LOADING BAR
+let load = 0;
+let loadInt = setInterval(()=>{
+    load++;
+    document.getElementById("loaderFill").style.width = load + "%";
+    if(load >= 100){
+        clearInterval(loadInt);
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("home").style.display = "block";
+    }
+},20);
+
+// LOADING TEXT ROTATION
+let msgs = [
+    "Booting AI core...",
+    "Loading unnecessary features...",
+    "Calibrating nothing...",
+    "Almost ready..."
+];
+let li = 0;
+setInterval(()=>{
+    document.getElementById("loadingText").innerText =
+        msgs[li % msgs.length];
+    li++;
+},700);
+
+// NAVIGATION
+function goLogin(){
+    home.style.display="none";
+    loginDiv.style.display="block";
+}
+
+function login(){
+    loginDiv.style.display="none";
+    app.style.display="block";
+}
+
+let home = document.getElementById("home");
+let loginDiv = document.getElementById("login");
+let app = document.getElementById("app");
+
+// TERMINAL
+function log(t){
+    let el=document.getElementById("terminal");
+    el.innerHTML+="> "+t+"<br>";
+    el.scrollTop=el.scrollHeight;
+}
+
+// ACHIEVEMENTS
+let unlocked=[];
+function unlock(name){
+    if(!unlocked.includes(name)){
+        unlocked.push(name);
+        document.getElementById("achievements").innerHTML+=name+"<br>";
+    }
+}
+
+// STATUS RANDOMIZER
+setInterval(()=>{
+    let statuses=["ONLINE","CONFUSED","OVERTHINKING","IDLE"];
+    document.getElementById("status").innerText =
+        "Status: " + statuses[Math.floor(Math.random()*statuses.length)];
+},2000);
+
+// SOUND
+function beep(){
+    let ctx=new (window.AudioContext||window.webkitAudioContext)();
+    let osc=ctx.createOscillator();
+    osc.connect(ctx.destination);
+    osc.frequency.value=300+Math.random()*700;
+    osc.start();
+    osc.stop(ctx.currentTime+0.1);
+}
+
+// ACTION COUNT
+let actions=0;
+
+// ANALYZE
+function analyze(){
+    actions++;
+    beep();
+    let msg="Result: still useless.";
+    output.innerText=msg;
+    log(msg);
+    unlock("Pressed analyze.");
+    checkEnding();
+}
+
+// DEEP ANALYSIS
+function deepAnalysis(){
+    actions++;
+    unlock("Deep thinker.");
+    let i=0;
+    let int=setInterval(()=>{
+        i++;
+        let t="Thinking "+i;
+        output.innerText=t;
+        log(t);
+        beep();
+        if(i>=5){
+            clearInterval(int);
+            output.innerText="Still useless.";
+            checkEnding();
+        }
+    },600);
+}
+
+// MODE
+let hacker=false;
+function toggleMode(){
+    hacker=!hacker;
+    document.body.style.color=hacker?"red":"#00ffcc";
+    log("Mode: "+(hacker?"HACKER":"NORMAL"));
+}
+
+// CHAOS
+function startChaos(){
+    actions++;
+    unlock("Chaos activated.");
+    document.body.classList.add("chaos","shake");
+
+    let int=setInterval(()=>{
+        log("ERROR ???");
+        beep();
+        if(Math.random()<0.3) alert("OVERLOAD");
+    },300);
+
+    setTimeout(()=>{
+        clearInterval(int);
+        document.body.classList.remove("chaos","shake");
+        log("Chaos ended.");
+        checkEnding();
+    },5000);
+}
+
+// UPGRADE
+function upgrade(){
+    actions++;
+    unlock("Upgraded nothing.");
+    let msgs=[
+        "Upgrade complete (no change)",
+        "AI now 0% smarter",
+        "Nothing improved"
+    ];
+    let msg=msgs[Math.floor(Math.random()*msgs.length)];
+    output.innerText=msg;
+    log(msg);
+    checkEnding();
+}
+
+// CHEATS
+input.addEventListener("keydown", function(e){
+    if(e.key==="Enter"){
+        let v=this.value.toLowerCase();
+
+        if(v==="godmode"){ actions+=50; log("Godmode."); }
+        if(v==="freewin"){ secretEnding(); }
+        if(v==="chaosmax"){ startChaos(); startChaos(); }
+
+        this.value="";
+    }
+});
+
+// ENDING
+function checkEnding(){
+    if(actions>=10) secretEnding();
+}
+
+function secretEnding(){
+    document.body.innerHTML="<h1 style='margin-top:200px;color:white;'>\
+    You reached the end.<br><br>\
+    It was still useless.<br><br>\
+    🎉 Congrats 🎉\
+    </h1>";
+}
+
+// PARTICLE BACKGROUND
+let c=document.getElementById("bg");
+let ctx=c.getContext("2d");
+c.width=window.innerWidth;
+c.height=window.innerHeight;
+
+let parts=[];
+for(let i=0;i<100;i++){
+    parts.push({
+        x:Math.random()*c.width,
+        y:Math.random()*c.height,
+        vx:Math.random()*2-1,
+        vy:Math.random()*2-1
+    });
+}
+
+function anim(){
+    ctx.clearRect(0,0,c.width,c.height);
+    parts.forEach(p=>{
+        p.x+=p.vx;
+        p.y+=p.vy;
+        ctx.fillStyle="#00ffcc";
+        ctx.fillRect(p.x,p.y,2,2);
+        if(p.x<0||p.x>c.width)p.vx*=-1;
+        if(p.y<0||p.y>c.height)p.vy*=-1;
+    });
+    requestAnimationFrame(anim);
+}
+anim();
+</script>
+
+</body>
+</html>
